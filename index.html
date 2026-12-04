@@ -106,7 +106,7 @@ select,input[type=text]{background:#091a2e;border:1px solid #315477;color:#f4f8f
 <header><div class="brand">FIVE<span>SIDE</span> <span class="muted" style="font-size:11px;font-weight:500">TACTICS STUDIO</span></div><div class="top-actions"><span class="pill" id="saveStatus">Local autosave</span><button id="exportBtn">Export</button><button id="importBtn">Import</button><button class="primary" id="shareBtn">Share setup</button></div></header>
 <main class="layout">
 <aside class="panel">
- <div class="section"><div class="row between"><h2>Squad · 11 players</h2><span class="pill" id="countPill">5 on court</span></div><div class="tabs" id="roleTabs"><button class="tab active" data-role="All">All</button><button class="tab" data-role="GK">GK</button><button class="tab" data-role="Fixo">Fixo</button><button class="tab" data-role="Ala">Ala</button><button class="tab" data-role="Pivot">Pivot</button></div><div class="roster" id="roster"></div></div>
+ <div class="section"><div class="row between"><h2>Squad · 12 players</h2><span class="pill" id="countPill">5 on court</span></div><div class="tabs" id="roleTabs"><button class="tab active" data-role="All">All</button><button class="tab" data-role="GK">GK</button><button class="tab" data-role="Fixo">Fixo</button><button class="tab" data-role="Ala">Ala</button><button class="tab" data-role="Pivot">Pivot</button></div><div class="roster" id="roster"></div></div>
  <div class="section"><h2>Substitution desk</h2><div class="note">Select a player on the pitch, then select a bench player to make a rolling substitution. The active five stays at five.</div><div class="sub-controls" style="margin-top:9px"><button id="undoSub">Undo last sub</button><button id="clearSelection">Clear selection</button></div><div class="tiny" style="margin-top:8px">Selected: <b id="selectedLabel">None</b></div></div>
  <div class="section"><h2>Quick formation</h2><select id="formation"><option value="1-2-1">1–2–1 · Diamond</option><option value="2-2">2–2 · Square</option><option value="3-1">3–1 · Three base</option><option value="2-1-1">2–1–1 · Deep pivot</option></select><button style="width:100%;margin-top:7px" id="applyFormation">Apply to active five</button></div>
 </aside>
@@ -131,7 +131,7 @@ select,input[type=text]{background:#091a2e;border:1px solid #315477;color:#f4f8f
 const initial=[
 {name:"Khiem",role:"GK",foot:"",x:12,y:50},{name:"Thien",role:"GK",foot:"",x:12,y:50},
 {name:"Hoang",role:"Fixo",foot:"",x:34,y:50},{name:"Dat",role:"Fixo",foot:"",x:34,y:50},
-{name:"Pham Minh",role:"Ala",foot:"Right",x:48,y:25},{name:"Vu",role:"Ala",foot:"Left",x:48,y:75},{name:"Duy Anh",role:"Ala",foot:"Right",x:48,y:25},{name:"Ngoc",role:"Ala",foot:"Right",x:48,y:75},
+{name:"Pham Minh",role:"Ala",foot:"Right",x:48,y:25},{name:"Vu",role:"Ala",foot:"Left",x:48,y:75},{name:"Duy Anh",role:"Ala",foot:"Right",x:48,y:25},{name:"Ngoc",role:"Ala",foot:"Right",x:48,y:75},{name:"Quan",role:"Ala",foot:"",x:48,y:50},
 {name:"Minh",role:"Pivot",foot:"",x:78,y:50},{name:"Vinh",role:"Pivot",foot:"",x:78,y:50},{name:"Tung",role:"Pivot",foot:"",x:78,y:50}];
 const defaultActive=["Khiem","Hoang","Pham Minh","Vu","Minh"];
 const formations={
@@ -153,7 +153,7 @@ function persist(){const data={squad,active,arrows,timeline,playbook,notes:$("te
 function toast(msg){let t=$("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",1900)}
 function player(name){return squad.find(p=>p.name===name)}
 function render(){
- $("countPill").textContent=active.length+" on court";$("benchCount").textContent=(11-active.length)+" available";
+ $("countPill").textContent=active.length+" on court";$("benchCount").textContent=(squad.length-active.length)+" available";
  $("selectedLabel").textContent=selected||"None";
  $("roster").innerHTML="";
  squad.filter(p=>filter==="All"||p.role===filter).forEach(p=>{
@@ -215,7 +215,7 @@ function modal(title,desc,value){$("modalTitle").textContent=title;$("modalText"
 $("shareBtn").onclick=()=>{let payload=btoa(unescape(encodeURIComponent(exportData())));let url=location.href.split("#")[0]+"#team="+payload;modal("Share this setup","This link contains a snapshot of your current squad, lineup, player positions, arrows, saved tactics and notes. Anyone with the link can view/import that snapshot. It is not password-protected and is not a private hosted workspace.",url)};
 $("modalClose").onclick=()=>$("modal").style.display="none";$("modalCopy").onclick=()=>{navigator.clipboard.writeText($("modalValue").value).then(()=>toast("Copied to clipboard")).catch(()=>{$("modalValue").select();document.execCommand("copy");toast("Copied")})};
 function loadHash(){if(location.hash.startsWith("#team=")){try{let raw=decodeURIComponent(escape(atob(location.hash.slice(6))));applyData(JSON.parse(raw));toast("Shared team setup loaded")}catch(e){toast("Could not load shared setup")}}}
-function loadLocal(){try{let d=JSON.parse(localStorage.getItem("fiveside-data")||"null");if(d){applyData(d);return}}catch(e){}render();setPlayStep(0)}
+function loadLocal(){try{let d=JSON.parse(localStorage.getItem("fiveside-data")||"null");if(d){applyData(d);if(!squad.some(p=>p.name==="Quan")){squad.push({name:"Quan",role:"Ala",foot:"",x:48,y:50});persist();render()}return}}catch(e){}render();setPlayStep(0)}
 loadLocal();loadHash();
 </script>
 </body></html>
