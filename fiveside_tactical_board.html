@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FiveSide — Futsal Tactics</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263c;--line:#293a54;--text:#edf4ff;--muted:#9aabc2;--green:#32c783;--blue:#69a9ff;--orange:#ffb454;--red:#ff6b72}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:#0e1829;position:sticky;top:0;z-index:5}
+.brand{font-weight:850;font-size:19px;letter-spacing:-.5px}.brand span{color:var(--green)}.top-actions{display:flex;gap:8px;align-items:center}
+button,select,input{font:inherit}button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:8px 11px;cursor:pointer}button:hover{border-color:#6283aa}button.primary{background:var(--green);border-color:var(--green);color:#062217;font-weight:750}button.danger{color:#ff9298}button.small{padding:5px 8px;font-size:12px}
+.layout{display:grid;grid-template-columns:270px minmax(420px,1fr) 300px;gap:14px;padding:14px;max-width:1700px;margin:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}.panel h2{font-size:14px;margin:0 0 11px}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.section{margin-bottom:17px}.section:last-child{margin-bottom:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tab{font-size:12px}.tab.active{background:#25405c;border-color:#5b83ae}
+select,input[type=text]{background:#0c1728;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px;width:100%}
+.row{display:flex;gap:8px;align-items:center}.between{justify-content:space-between}.roster{display:flex;flex-direction:column;gap:6px;max-height:58vh;overflow:auto}.player-row{display:flex;align-items:center;gap:8px;background:#0e192b;border:1px solid var(--line);border-radius:9px;padding:7px}.player-row .info{flex:1;min-width:0}.player-row b{display:block;font-size:12px}.player-row small{color:var(--muted);font-size:10px}.dot{width:9px;height:9px;border-radius:50%;flex:none}.player-row button{padding:4px 7px;font-size:11px}
+.pitch-wrap{background:#0d1828;border:1px solid var(--line);border-radius:14px;padding:10px}.pitch-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:9px}.pitch-toolbar select{width:auto;min-width:130px}.pitch{position:relative;width:100%;aspect-ratio:1.55;background:#247c58;border:3px solid #e8f4e9;border-radius:8px;overflow:hidden;touch-action:none;user-select:none}
+.pitch:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 10%,rgba(0,0,0,.025) 10% 20%)}
+.midline{position:absolute;left:50%;top:0;height:100%;border-left:2px solid rgba(255,255,255,.8)}.circle{position:absolute;width:25%;aspect-ratio:1;border:2px solid rgba(255,255,255,.8);border-radius:50%;left:37.5%;top:50%;transform:translateY(-50%)}
+.area{position:absolute;width:13%;height:44%;top:28%;border:2px solid rgba(255,255,255,.8)}.area.left{left:-1px;border-left:0}.area.right{right:-1px;border-right:0}
+.goal{position:absolute;width:3%;height:18%;top:41%;border:2px solid white}.goal.left{left:-3%;}.goal.right{right:-3%}
+.spot{position:absolute;width:5px;height:5px;background:white;border-radius:50%;top:50%}.spot.left{left:9%}.spot.right{right:9%}
+.player{position:absolute;transform:translate(-50%,-50%);width:clamp(38px,5.3vw,54px);height:clamp(38px,5.3vw,54px);border-radius:50%;border:2px solid white;background:#142b45;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 9px #102b22aa;cursor:grab;z-index:2;color:white;touch-action:none}
+.player:active{cursor:grabbing}.player .shirt{font-size:16px;line-height:17px}.player .pname{font-size:9px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.player.gk{background:#a66b19}.player.fixo{background:#285eab}.player.ala{background:#147d69}.player.pivot{background:#8c4da2}.player.selected{outline:3px solid #ffe27a;outline-offset:2px}
+#drawLayer{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.pitch-hint{display:flex;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
+.right-stack{display:flex;flex-direction:column;gap:14px}.bench{display:flex;flex-wrap:wrap;gap:6px;min-height:36px}.bench-chip{border:1px dashed #516985;border-radius:8px;padding:6px 8px;font-size:11px;cursor:pointer;background:#0e192b}.bench-chip.selected{border-color:var(--orange);color:var(--orange)}
+.sub-controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.sub-controls button{font-size:12px}
+.stepbox{background:#0e192b;border:1px solid var(--line);padding:11px;border-radius:10px;margin-top:8px}.stepdots{display:flex;gap:4px;margin:9px 0}.stepdots i{height:5px;flex:1;border-radius:5px;background:#31435b}.stepdots i.on{background:var(--green)}
+.playlist{display:flex;flex-direction:column;gap:6px}.playitem{display:flex;gap:7px;align-items:center}.playitem button:first-child{flex:1;text-align:left}
+.note{font-size:11px;color:var(--muted);line-height:1.5}.pill{border-radius:20px;padding:3px 7px;background:#20374c;color:#b9d8f8;font-size:10px}
+.timeline{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto}.event{font-size:11px;padding:7px;border-radius:8px;background:#0e192b;border:1px solid var(--line)}
+.overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:10;padding:18px}.modal{max-width:460px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}.modal h3{margin-top:0}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e8f4ef;color:#092318;padding:9px 14px;border-radius:10px;font-weight:700;z-index:20;display:none}
+@media(max-width:1100px){.layout{grid-template-columns:240px minmax(350px,1fr)}.right-stack{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.right-stack .panel{min-width:0}}
+@media(max-width:720px){header{padding:0 12px}.layout{display:flex;flex-direction:column;padding:8px}.roster{max-height:250px}.pitch{aspect-ratio:1.05}.right-stack{display:flex}.top-actions button{font-size:11px;padding:7px}.brand{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div class="brand">FIVE<span>SIDE</span> <span class="muted" style="font-size:11px;font-weight:500">TACTICS STUDIO</span></div><div class="top-actions"><span class="pill" id="saveStatus">Local autosave</span><button id="exportBtn">Export</button><button id="importBtn">Import</button><button class="primary" id="shareBtn">Share setup</button></div></header>
+<main class="layout">
+<aside class="panel">
+ <div class="section"><div class="row between"><h2>Squad · 11 players</h2><span class="pill" id="countPill">5 on court</span></div><div class="tabs" id="roleTabs"><button class="tab active" data-role="All">All</button><button class="tab" data-role="GK">GK</button><button class="tab" data-role="Fixo">Fixo</button><button class="tab" data-role="Ala">Ala</button><button class="tab" data-role="Pivot">Pivot</button></div><div class="roster" id="roster"></div></div>
+ <div class="section"><h2>Substitution desk</h2><div class="note">Select a player on the pitch, then select a bench player to make a rolling substitution. The active five stays at five.</div><div class="sub-controls" style="margin-top:9px"><button id="undoSub">Undo last sub</button><button id="clearSelection">Clear selection</button></div><div class="tiny" style="margin-top:8px">Selected: <b id="selectedLabel">None</b></div></div>
+ <div class="section"><h2>Quick formation</h2><select id="formation"><option value="1-2-1">1–2–1 · Diamond</option><option value="2-2">2–2 · Square</option><option value="3-1">3–1 · Three base</option><option value="2-1-1">2–1–1 · Deep pivot</option></select><button style="width:100%;margin-top:7px" id="applyFormation">Apply to active five</button></div>
+</aside>
+<section>
+ <div class="pitch-wrap">
+  <div class="pitch-toolbar"><select id="phaseSelect"><option>Attacking</option><option>Defending</option><option>Transition</option><option>Set piece</option></select><button id="drawPass">↗ Pass arrow</button><button id="drawRun">〰 Run arrow</button><button id="clearDraw">Clear arrows</button><button id="resetPitch">Reset positions</button></div>
+  <div class="pitch" id="pitch" aria-label="Futsal pitch"><div class="midline"></div><div class="circle"></div><div class="area left"></div><div class="area right"></div><div class="goal left"></div><div class="goal right"></div><div class="spot left"></div><div class="spot right"></div><svg id="drawLayer" viewBox="0 0 1000 645" preserveAspectRatio="none"></svg></div>
+  <div class="pitch-hint"><span class="tiny">← Own goal · Drag players to reposition</span><span class="tiny">Opponent goal → · Top-down view</span></div>
+ </div>
+ <div class="panel" style="margin-top:12px"><div class="row between"><h2 style="margin:0">Tactical play simulator</h2><span class="pill" id="playStepLabel">Step 1 / 4</span></div><div class="row" style="margin-top:10px"><select id="playSelect"><option value="build">1–2–1 build-up</option><option value="rotation">3–1 rotation</option><option value="press">High press</option><option value="counter">Fast counterattack</option><option value="kickin">Sideline kick-in</option></select><button class="primary" id="nextStep">Next movement</button><button id="prevStep">Previous</button><button id="playAll">▶ Play</button></div><div class="stepdots" id="stepDots"><i class="on"></i><i></i><i></i><i></i></div><div class="stepbox"><b id="stepTitle">Starting shape</b><p class="note" id="stepDesc" style="margin:5px 0 0">Set the diamond: fixo anchors, alas stretch wide and pivot occupies the high central lane.</p></div></div>
+</section>
+<aside class="right-stack">
+ <div class="panel"><div class="row between"><h2>Bench</h2><span class="pill" id="benchCount">6 available</span></div><div class="bench" id="bench"></div><div class="note" style="margin-top:9px">Tap a bench player after selecting someone on court to substitute.</div></div>
+ <div class="panel"><h2>Playbook</h2><div class="row"><input type="text" id="tacticName" placeholder="Name this tactic"><button id="saveTactic" class="primary">Save</button></div><div class="playlist" id="playbook" style="margin-top:9px"></div><div class="note" style="margin-top:8px">Saved tactics are stored in this browser. Export a backup to move them to another device.</div></div>
+ <div class="panel"><div class="row between"><h2>Substitution timeline</h2><button class="small" id="clearTimeline">Clear</button></div><div class="timeline" id="timeline"><div class="note">No substitutions yet.</div></div></div>
+ <div class="panel"><h2>Team notes</h2><textarea id="teamNotes" rows="4" placeholder="Pressing triggers, set-piece calls, match notes..." style="width:100%;resize:vertical;background:#0c1728;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:9px"></textarea><div class="note">Notes autosave on this device.</div></div>
+</aside>
+</main>
+<div class="overlay" id="modal"><div class="modal"><h3 id="modalTitle">Share setup</h3><p class="note" id="modalText"></p><input id="modalValue" type="text" readonly><div class="modal-actions"><button id="modalClose">Close</button><button class="primary" id="modalCopy">Copy</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const initial=[
+{name:"Khiem",role:"GK",foot:"",x:12,y:50},{name:"Thien",role:"GK",foot:"",x:12,y:50},
+{name:"Hoang",role:"Fixo",foot:"",x:34,y:50},{name:"Dat",role:"Fixo",foot:"",x:34,y:50},
+{name:"Pham Minh",role:"Ala",foot:"Right",x:48,y:25},{name:"Vu",role:"Ala",foot:"Left",x:48,y:75},{name:"Duy Anh",role:"Ala",foot:"Right",x:48,y:25},{name:"Ngoc",role:"Ala",foot:"Right",x:48,y:75},
+{name:"Minh",role:"Pivot",foot:"",x:78,y:50},{name:"Vinh",role:"Pivot",foot:"",x:78,y:50},{name:"Tung",role:"Pivot",foot:"",x:78,y:50}];
+const defaultActive=["Khiem","Hoang","Pham Minh","Vu","Minh"];
+const formations={
+"1-2-1":{"GK":[12,50],"Fixo":[34,50],"Ala1":[54,24],"Ala2":[54,76],"Pivot":[79,50]},
+"2-2":{"GK":[12,50],"Fixo":[35,34],"Ala1":[54,28],"Ala2":[54,72],"Pivot":[76,50]},
+"3-1":{"GK":[12,50],"Fixo":[34,50],"Ala1":[46,22],"Ala2":[46,78],"Pivot":[79,50]},
+"2-1-1":{"GK":[12,50],"Fixo":[32,35],"Ala1":[32,65],"Ala2":[56,50],"Pivot":[80,50]}
+};
+const plays={
+build:[["Starting shape","Set the diamond: fixo anchors, alas stretch wide and pivot occupies the high central lane."],["First pass","Goalkeeper finds the fixo. The near ala drops diagonally to create a passing angle."],["Third-player move","Fixo finds the dropping ala, who lays the ball into the pivot. Far ala attacks the channel."],["Finish","Pivot sets the ball back for the arriving ala. Opposite ala attacks the far post; fixo protects the counter."]],
+rotation:[["Three-player base","Three players circulate across the base while the pivot pins the last defender."],["Rotate","Ball-side ala drops into the base; fixo moves into the vacated wide lane."],["Find the pivot","Play into pivot feet. The nearest ala runs beyond while the far ala narrows."],["Finish","Pivot lays off to the runner. The third player arrives at the edge for the second ball."]],
+press:[["Pressing shape","Pivot screens the central pass. Alas stay narrow enough to protect the middle."],["Press trigger","On a pass to the sideline, nearest ala jumps to the ball."],["Lock the line","Pivot blocks the return pass; far ala tucks inside and fixo steps up to intercept."],["Counter","On a regain, play forward early. First runner attacks space, second supports the ball." ]],
+counter:[["Win possession","Nearest player secures the ball; pivot immediately turns to offer a forward outlet."],["First forward pass","Find the pivot or the free ala with the first safe forward pass."],["Sprint lanes","Ball-side ala overlaps; far ala sprints to the far post."],["End product","Shoot early if the lane is open. If not, cut back to the arriving fixo." ]],
+kickin:[["Set the restart","Ball-side ala stands over the ball. Pivot occupies the near-post lane."],["Screen and run","Fixo sets a screen; far ala starts wide then cuts behind the defence."],["Deliver","Play a short pass into the ala or a direct pass into the pivot's feet."],["Second action","Lay off for a first-time shot. Keep one player behind the ball for rest defence."]]
+};
+let squad=structuredClone(initial),active=[...defaultActive],selected=null,filter="All",arrows=[],drawMode=null,drawStart=null,history=[],timeline=[],playStep=0,playTimer=null,playbook=[],currentPlay="build";
+const $=id=>document.getElementById(id);
+function persist(){const data={squad,active,arrows,timeline,playbook,notes:$("teamNotes").value,formation:$("formation").value};localStorage.setItem("fiveside-data",JSON.stringify(data));$("saveStatus").textContent="Saved locally";}
+function toast(msg){let t=$("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",1900)}
+function player(name){return squad.find(p=>p.name===name)}
+function render(){
+ $("countPill").textContent=active.length+" on court";$("benchCount").textContent=(11-active.length)+" available";
+ $("selectedLabel").textContent=selected||"None";
+ $("roster").innerHTML="";
+ squad.filter(p=>filter==="All"||p.role===filter).forEach(p=>{
+  const on=active.includes(p.name),el=document.createElement("div");el.className="player-row";
+  el.innerHTML=`<span class="dot" style="background:${on?"#32c783":"#53647b"}"></span><div class="info"><b>${p.name}</b><small>${p.role}${p.foot?" · "+p.foot+" footed":""}</small></div><span class="tiny">${on?"ON":"BENCH"}</span><button>${on?"Select":"Sub in"}</button>`;
+  el.querySelector("button").onclick=()=>on?selectPlayer(p.name):subIn(p.name);$("roster").appendChild(el);
+ });
+ $("bench").innerHTML="";
+ squad.filter(p=>!active.includes(p.name)).forEach(p=>{let b=document.createElement("button");b.className="bench-chip"+(selected===p.name?" selected":"");b.textContent=p.name+" · "+p.role;b.onclick=()=>subIn(p.name);$("bench").appendChild(b)});
+ $("pitch").querySelectorAll(".player").forEach(e=>e.remove());
+ active.forEach(name=>{let p=player(name),el=document.createElement("div");el.className="player "+p.role.toLowerCase()+(selected===name?" selected":"");el.dataset.name=name;el.style.left=p.x+"%";el.style.top=p.y+"%";el.innerHTML=`<span class="shirt">${p.role==="GK"?"🧤":p.role==="Fixo"?"🛡️":p.role==="Ala"?"⚡":"🎯"}</span><span class="pname">${p.name}</span>`;bindDrag(el);$("pitch").appendChild(el)});
+ renderArrows();renderTimeline();renderPlaybook();$("teamNotes").value=$("teamNotes").value||"";
+}
+function selectPlayer(name){selected=selected===name?null:name;render()}
+function subIn(name){
+ if(active.includes(name))return;
+ if(!selected||!active.includes(selected)){toast("Select an on-court player first");return}
+ const out=selected;history.push({active:[...active],timeline:[...timeline]});
+ active=active.map(n=>n===out?name:n);timeline.unshift({out,into:name,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});selected=null;persist();render();toast(name+" on for "+out);
+}
+function undo(){let h=history.pop();if(!h){toast("Nothing to undo");return}active=h.active;timeline=h.timeline;selected=null;persist();render()}
+function renderTimeline(){$("timeline").innerHTML=timeline.length?timeline.map(e=>`<div class="event"><b>${e.into}</b> on for <b>${e.out}</b><span class="muted"> · ${e.time}</span></div>`).join(""):'<div class="note">No substitutions yet.</div>'}
+function renderArrows(){let svg=$("drawLayer");svg.innerHTML=`<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#ffe27a"/></marker></defs>`+arrows.map(a=>`<path d="M${a.x1*10},${a.y1*6.45} Q${(a.x1+a.x2)*5},${(a.y1+a.y2)*3.225-22} ${a.x2*10},${a.y2*6.45}" stroke="${a.type==="pass"?"#ffe27a":"#ffffff"}" stroke-width="4" fill="none" stroke-dasharray="${a.type==="run"?"9 7":"none"}" marker-end="url(#arrow)"/>`).join("")}
+function bindDrag(el){
+ let start=null;el.addEventListener("pointerdown",e=>{e.preventDefault();el.setPointerCapture(e.pointerId);selected=el.dataset.name;start={x:e.clientX,y:e.clientY};el.classList.add("selected")});
+ el.addEventListener("pointermove",e=>{if(!start)return;let r=$("pitch").getBoundingClientRect(),p=player(el.dataset.name);p.x=Math.max(4,Math.min(96,(e.clientX-r.left)/r.width*100));p.y=Math.max(5,Math.min(95,(e.clientY-r.top)/r.height*100));el.style.left=p.x+"%";el.style.top=p.y+"%"});
+ el.addEventListener("pointerup",()=>{if(start){start=null;persist();render()}});
+}
+$("pitch").addEventListener("pointerdown",e=>{if(!drawMode||e.target.closest(".player"))return;let r=$("pitch").getBoundingClientRect();drawStart={x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100}});
+$("pitch").addEventListener("pointerup",e=>{if(!drawStart)return;let r=$("pitch").getBoundingClientRect();arrows.push({x1:drawStart.x,y1:drawStart.y,x2:(e.clientX-r.left)/r.width*100,y2:(e.clientY-r.top)/r.height*100,type:drawMode});drawStart=null;drawMode=null;$("drawPass").style.borderColor="";$("drawRun").style.borderColor="";persist();renderArrows()});
+function loadFormation(){let f=formations[$("formation").value],gk=active.find(n=>player(n).role==="GK"),fixo=active.find(n=>player(n).role==="Fixo"),alas=active.filter(n=>player(n).role==="Ala"),pivot=active.find(n=>player(n).role==="Pivot");if(!gk||!fixo||alas.length<2||!pivot){toast("Active five needs GK, Fixo, two Alas and Pivot");return}[[gk,"GK"],[fixo,"Fixo"],[alas[0],"Ala1"],[alas[1],"Ala2"],[pivot,"Pivot"]].forEach(([n,k])=>{let p=player(n);[p.x,p.y]=f[k]});persist();render();toast("Formation applied")}
+function setPlayStep(n){playStep=Math.max(0,Math.min(3,n));let s=plays[currentPlay][playStep];$("stepTitle").textContent=s[0];$("stepDesc").textContent=s[1];$("playStepLabel").textContent=`Step ${playStep+1} / 4`;$("stepDots").innerHTML=[0,1,2,3].map(i=>`<i class="${i<=playStep?"on":""}"></i>`).join("");}
+function simulatePositions(){
+ const shape=[
+ [[12,50],[34,50],[54,24],[54,76],[79,50]],
+ [[12,50],[39,50],[48,35],[60,75],[72,50]],
+ [[12,50],[36,50],[59,30],[54,65],[81,45]],
+ [[12,50],[34,55],[70,28],[69,72],[84,50]]
+ ][playStep];
+ let roles=["GK","Fixo","Ala","Ala","Pivot"],names=roles.map(role=>active.find(n=>player(n).role===role&&!roles.slice(0,roles.indexOf(role)).includes(role)) );
+ // preserve current active order by role, including both alas
+ let byRole={GK:active.filter(n=>player(n).role==="GK"),Fixo:active.filter(n=>player(n).role==="Fixo"),Ala:active.filter(n=>player(n).role==="Ala"),Pivot:active.filter(n=>player(n).role==="Pivot")};
+ let ordered=[byRole.GK[0],byRole.Fixo[0],byRole.Ala[0],byRole.Ala[1],byRole.Pivot[0]];
+ if(ordered.every(Boolean)){ordered.forEach((n,i)=>{let p=player(n);[p.x,p.y]=shape[i]});persist();render()}
+}
+function renderPlaybook(){$("playbook").innerHTML=playbook.length?playbook.map((t,i)=>`<div class="playitem"><button data-i="${i}">${t.name}<span class="muted"> · ${t.active.join(", ")}</span></button><button class="small danger" data-del="${i}">×</button></div>`).join(""):'<div class="note">No saved tactics yet.</div>';$("playbook").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{let t=playbook[+b.dataset.i];active=[...t.active];squad=structuredClone(t.squad);arrows=structuredClone(t.arrows);$("formation").value=t.formation||"1-2-1";persist();render();toast("Tactic loaded")});$("playbook").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{playbook.splice(+b.dataset.del,1);persist();renderPlaybook()})}
+$("roleTabs").onclick=e=>{let b=e.target.closest("button[data-role]");if(!b)return;filter=b.dataset.role;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));render()};
+$("undoSub").onclick=undo;$("clearSelection").onclick=()=>{selected=null;render()};$("applyFormation").onclick=loadFormation;
+$("drawPass").onclick=()=>{drawMode="pass";$("drawPass").style.borderColor="var(--orange)";$("drawRun").style.borderColor=""};$("drawRun").onclick=()=>{drawMode="run";$("drawRun").style.borderColor="var(--orange)";$("drawPass").style.borderColor=""};$("clearDraw").onclick=()=>{arrows=[];persist();renderArrows()};$("resetPitch").onclick=()=>{let f=formations["1-2-1"];let gk=active.find(n=>player(n).role==="GK"),fix=active.find(n=>player(n).role==="Fixo"),alas=active.filter(n=>player(n).role==="Ala"),pi=active.find(n=>player(n).role==="Pivot");[[gk,"GK"],[fix,"Fixo"],[alas[0],"Ala1"],[alas[1],"Ala2"],[pi,"Pivot"]].forEach(([n,k])=>{if(n)[player(n).x,player(n).y]=f[k]});persist();render()};
+$("playSelect").onchange=e=>{currentPlay=e.target.value;setPlayStep(0)};$("nextStep").onclick=()=>{if(playStep===3){setPlayStep(0)}else setPlayStep(playStep+1);simulatePositions()};$("prevStep").onclick=()=>setPlayStep(playStep-1);
+$("playAll").onclick=()=>{if(playTimer){clearInterval(playTimer);playTimer=null;$("playAll").textContent="▶ Play";return}$("playAll").textContent="Ⅱ Pause";playTimer=setInterval(()=>{if(playStep===3){clearInterval(playTimer);playTimer=null;$("playAll").textContent="▶ Play";return}setPlayStep(playStep+1);simulatePositions()},1300)};
+$("saveTactic").onclick=()=>{let name=$("tacticName").value.trim();if(!name){toast("Give this tactic a name");return}playbook.unshift({name,active:[...active],squad:structuredClone(squad),arrows:structuredClone(arrows),formation:$("formation").value});$("tacticName").value="";persist();renderPlaybook();toast("Tactic saved")};
+$("clearTimeline").onclick=()=>{timeline=[];persist();renderTimeline()};$("teamNotes").oninput=()=>persist();
+function exportData(){return JSON.stringify({squad,active,arrows,timeline,playbook,notes:$("teamNotes").value,formation:$("formation").value},null,2)}
+$("exportBtn").onclick=()=>{let blob=new Blob([exportData()],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="fiveside-tactics.json";a.click();URL.revokeObjectURL(a.href);toast("Backup exported")};
+$("importBtn").onclick=()=>{let i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=()=>{let f=i.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{applyData(JSON.parse(r.result));toast("Backup imported")}catch(e){toast("Invalid backup file")}};r.readAsText(f)};i.click()};
+function applyData(d){if(!Array.isArray(d.squad)||!Array.isArray(d.active))throw Error();squad=d.squad;active=d.active;arrows=d.arrows||[];timeline=d.timeline||[];playbook=d.playbook||[];$("teamNotes").value=d.notes||"";$("formation").value=d.formation||"1-2-1";persist();render()}
+function modal(title,desc,value){$("modalTitle").textContent=title;$("modalText").textContent=desc;$("modalValue").value=value;$("modal").style.display="flex"}
+$("shareBtn").onclick=()=>{let payload=btoa(unescape(encodeURIComponent(exportData())));let url=location.href.split("#")[0]+"#team="+payload;modal("Share this setup","This link contains a snapshot of your current squad, lineup, player positions, arrows, saved tactics and notes. Anyone with the link can view/import that snapshot. It is not password-protected and is not a private hosted workspace.",url)};
+$("modalClose").onclick=()=>$("modal").style.display="none";$("modalCopy").onclick=()=>{navigator.clipboard.writeText($("modalValue").value).then(()=>toast("Copied to clipboard")).catch(()=>{$("modalValue").select();document.execCommand("copy");toast("Copied")})};
+function loadHash(){if(location.hash.startsWith("#team=")){try{let raw=decodeURIComponent(escape(atob(location.hash.slice(6))));applyData(JSON.parse(raw));toast("Shared team setup loaded")}catch(e){toast("Could not load shared setup")}}}
+function loadLocal(){try{let d=JSON.parse(localStorage.getItem("fiveside-data")||"null");if(d){applyData(d);return}}catch(e){}render();setPlayStep(0)}
+loadLocal();loadHash();
+</script>
+</body></html>
